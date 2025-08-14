@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ethics in Action: Student Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+        .generated-content::-webkit-scrollbar, .scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .generated-content::-webkit-scrollbar-track, .scrollable-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .generated-content::-webkit-scrollbar-thumb, .scrollable-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .generated-content::-webkit-scrollbar-thumb:hover, .scrollable-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Modal styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            max-width: 600px;
+            width: 90%;
+            transform: scale(0.95);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .scrollable-content {
+            max-height: 60vh;
+            overflow-y: auto;
+            text-align: left;
+            padding: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            background-color: #f9fafb;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Start Here Modal -->
+    <div id="start-here-modal" class="modal-overlay">
+        <div class="modal-content shadow-2xl">
+            <h2 class="text-2xl font-bold text-gray-900 mb-2 text-center">Your Privacy & Psychological Safety</h2>
+            <div class="scrollable-content text-gray-700">
+                <p class="mb-4">This tool is designed for deep, personal reflection. Before you begin, please understand how your data is handled.</p>
+                <h3 class="text-lg font-semibold mt-4 mb-2 text-gray-800">1. How the Dashboard Saves Your Work</h3>
+                <p>All the text you enter into the fields of this dashboard is saved <strong>directly in your browser's local storage</strong>. It is not sent to any server, and it is not visible to anyone else, including the creators of this tool. To resume your work, you must use the same computer and browser.</p>
+                <h3 class="text-lg font-semibold mt-4 mb-2 text-gray-800">2. How the AI Analysis Works</h3>
+                <p>When you click an "Analyze" or "Synthesize" button, the text from the relevant fields is sent to Google's servers to be processed by a large language model. This is done using a secure, encrypted HTTPS connection to protect your privacy during transmission. <strong>This interaction is stateless; your data is not stored or used to train the model.</strong> However, like any online transmission, it involves sending your text over the internet.</p>
+                <h3 class="text-lg font-semibold mt-4 mb-2 text-gray-800">3. Advice for Your Psychological Safety</h3>
+                <p class="mb-3">This is a space for you to explore your own thoughts and feelings. To ensure you feel safe and in control:</p>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>Be Mindful:</strong> You are in complete control of what you write. Only share what feels right to you.</li>
+                    <li><strong>Generalize If Needed:</strong> If you are reflecting on sensitive personal experiences, consider describing them in general terms rather than with specific, identifying details.</li>
+                    <li><strong>Protect Others' Privacy:</strong> Avoid using the real names or identifying information of other people in your reflections without their explicit permission.</li>
+                </ul>
+                <p class="mt-6 font-semibold">By using this tool, you acknowledge this process. We hope it provides a valuable space for your growth and self-discovery.</p>
+            </div>
+            <div class="text-center">
+                <button id="close-start-here-btn" class="bg-blue-600 text-white font-semibold py-2 px-8 rounded-lg shadow-md hover:bg-blue-700 transition-colors">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Reminder Modal -->
+    <div id="daily-reminder-modal" class="modal-overlay">
+        <div class="modal-content shadow-2xl text-center">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">A Daily Focus</h2>
+            <p class="text-gray-700 mb-6">Ready to ground yourself in the ABCD mindset? It's a great way to start your day with intention and grace.</p>
+            <div class="flex justify-center space-x-4">
+                <button id="goto-abcd-btn" class="bg-teal-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-teal-700 transition-colors">Let's Go</button>
+                <button id="close-modal-btn" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg hover:bg-gray-400 transition-colors">Maybe Later</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app" class="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-900">Ethics in Action Toolkit</h1>
+            <p class="text-lg text-gray-600 mt-2">A student's guide to constructor ethics.</p>
+        </header>
+
+        <!-- Navigation / Home Button -->
+        <div class="text-center mb-8">
+            <button id="home-btn" class="bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-colors">Home</button>
+        </div>
+
+        <!-- Main Content Area -->
+        <main>
+            <!-- Home View -->
+            <div id="home-view" class="view active">
+                 <!-- Start Here Button -->
+                <div class="text-center mb-8">
+                    <button id="start-here-btn" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-purple-700 transition-all transform hover:scale-105">
+                        Start Here: Read First
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Key Concepts Glossary -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer border-2 border-yellow-500" data-view="glossary-view">
+                        <h2 class="text-2xl font-bold mb-2 text-yellow-600">Key Concepts Glossary</h2>
+                        <p>Understand the core ideas of the FAIM-QIRF framework.</p>
+                    </div>
+                    <!-- ABCD Mindset Reminder -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer border-2 border-teal-500" data-view="abcd-view">
+                        <h2 class="text-2xl font-bold mb-2 text-teal-600">Daily ABCD Mindset</h2>
+                        <p>Ground yourself in Agency, Beauty, Contextuality, and Dynamism.</p>
+                    </div>
+                    <!-- Identity Kernel -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="identity-kernel-view">
+                        <h2 class="text-2xl font-bold mb-2">1. Identity Kernel Discovery</h2>
+                        <p>Reflect on your experiences to uncover your core values.</p>
+                    </div>
+                    <!-- Ethical Lens -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="lens-simulator-view">
+                        <h2 class="text-2xl font-bold mb-2">2. Ethical Lens Simulator</h2>
+                        <p>Analyze any ethical dilemma through four classical lenses.</p>
+                    </div>
+                    <!-- SAGE Design Lab -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="sage-lab-view">
+                        <h2 class="text-2xl font-bold mb-2">3. SAGE Design Lab</h2>
+                        <p>Use the SAGE method to design better systems.</p>
+                    </div>
+                    <!-- Applied Labs -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="applied-labs-view">
+                        <h2 class="text-2xl font-bold mb-2">4. Applied Ethics Labs</h2>
+                        <p>Tackle complex, real-world case studies in specific domains.</p>
+                    </div>
+                    <!-- Project Portfolio -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="portfolio-view">
+                        <h2 class="text-2xl font-bold mb-2">5. My Project Portfolio</h2>
+                        <p>Document your constructor project and get AI coaching.</p>
+                    </div>
+                    <!-- Argument Clinic -->
+                    <div class="module-card bg-white p-6 rounded-lg shadow-lg hover:shadow-xl transition-shadow cursor-pointer" data-view="argument-clinic-view">
+                        <h2 class="text-2xl font-bold mb-2">6. Argument Clinic</h2>
+                        <p>Strengthen your ethical arguments with a Socratic AI partner.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Glossary View -->
+            <div id="glossary-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-6 text-yellow-600">Key Concepts Glossary</h2>
+                <div class="space-y-8">
+                    <!-- Term 1: Personal Reality Framework (PRF) -->
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Personal Reality Framework (PRF)</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">Your unique "operating system" for reality. It's the collection of your beliefs, assumptions, and values that filters how you see the world and make decisions. It's the story you tell yourself about how things work.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">A structured record of an agent's Beliefs, Rules, Ontological commitments, and Authenticity criteria (BROA+). It is a dynamic system that is constantly updated through experience and interaction.</p>
+                        </div>
+                    </div>
+                    <!-- Term 2: Identity Kernel -->
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Identity Kernel</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">The "you" at your core. It's the set of fundamental values and principles that remain stable over time, even as your beliefs and opinions change. It’s what makes you, you.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">The core component of a Personal Reality Framework (PRF), containing an agent's most stable values and continuity constraints. It provides the anchor for maintaining temporal coherence.</p>
+                        </div>
+                    </div>
+                    <!-- Term 3: Temporal Coherence -->
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Temporal Coherence</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">The feeling that your life makes sense as a continuous story. It's the sense of connection between your past, your present actions, and your future goals. When you feel "put together" and authentic, you have high temporal coherence.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">A measurable function (the ATCF, or Adaptive Temporal Coherence Function) that assesses the consistency and integrity of an agent's identity and actions across time. It integrates historical continuity, present integration, and prospective coherence.</p>
+                        </div>
+                    </div>
+                    <!-- Term 4: Meta-Constructor Capability -->
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Meta-Constructor Capability</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">Your ability to step back and consciously edit your own "operating system." It's the power to examine your own beliefs and habits and intentionally change them to better align with your core values.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">An agent's capacity to reflect upon and modify their own Personal Reality Framework (PRF) in order to improve their temporal coherence and coordination effectiveness with others.</p>
+                        </div>
+                    </div>
+                    <!-- Term 5: Bootstrap Resolution -->
+                     <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Bootstrap Resolution</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">The idea that rules for "good" behavior don't have to come from an external authority. Instead, they naturally emerge from the practical need to be consistent and understandable to yourself and others over time. You follow the rules of logic, for instance, because being illogical is self-defeating.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">The process by which normative requirements (like consistency and truth-telling) arise from the practical, functional preconditions for maintaining agency over time. It resolves the classic is-ought problem without appealing to external moral facts.</p>
+                        </div>
+                    </div>
+                    <!-- Term 6: Capability-Based Propositions -->
+                     <div>
+                        <h3 class="text-2xl font-semibold text-gray-800">Capability-Based Propositions</h3>
+                        <div class="mt-2 pl-4 border-l-4 border-gray-300">
+                            <p class="font-semibold text-gray-700">Your Lived Experience:</p>
+                            <p class="italic text-gray-600">Instead of arguing about who is "right," focusing on what you can *do* together. It's about finding common ground based on shared abilities and goals, even if your underlying beliefs or values are different.</p>
+                            <p class="font-semibold text-gray-700 mt-3">Formal Framework Definition:</p>
+                            <p class="text-gray-600">Statements that specify the functional abilities agents must possess to coordinate effectively. They enable cooperation across diverse Personal Reality Frameworks (PRFs) without requiring shared beliefs or values.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABCD View -->
+            <div id="abcd-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-2 text-teal-600">Daily “ABCD” Mindset Reminder</h2>
+                <p class="mb-8 text-gray-600">Each day, ground yourself in this point of view to navigate the complexities of life with grace and fulfillment.</p>
+                <div class="space-y-8">
+                    <div class="p-4 border-l-4 border-blue-500 bg-blue-50">
+                        <h3 class="text-2xl font-bold text-blue-800">Agency</h3>
+                        <p class="mt-1 mb-4 text-gray-700">Recognize your power to shape today. Set goals that reflect your deepest values and consciously move towards them.</p>
+                        <div class="bg-white p-4 rounded-lg border">
+                            <p id="abcd-agency-question" class="text-lg italic text-gray-800">"What choice can I make today that aligns with my authentic self?"</p>
+                        </div>
+                        <button class="abcd-refresh-btn mt-3 bg-blue-500 text-white text-sm font-semibold py-1 px-3 rounded-md hover:bg-blue-600" data-type="agency">New Suggestion</button>
+                    </div>
+                    <div class="p-4 border-l-4 border-pink-500 bg-pink-50">
+                        <h3 class="text-2xl font-bold text-pink-800">Beauty / Awe</h3>
+                        <p class="mt-1 mb-4 text-gray-700">Find wonder in the ordinary and extraordinary. Let the beauty of a sunrise, a piece of music, or a shared smile remind you of life's gifts.</p>
+                        <div class="bg-white p-4 rounded-lg border">
+                            <p id="abcd-beauty-question" class="text-lg italic text-gray-800">"What moment of beauty can I seek out today?"</p>
+                        </div>
+                         <button class="abcd-refresh-btn mt-3 bg-pink-500 text-white text-sm font-semibold py-1 px-3 rounded-md hover:bg-pink-600" data-type="beauty">New Suggestion</button>
+                    </div>
+                    <div class="p-4 border-l-4 border-purple-500 bg-purple-50">
+                        <h3 class="text-2xl font-bold text-purple-800">Contextuality</h3>
+                        <p class="mt-1 mb-4 text-gray-700">Your story is unique, shaped by myriad factors. Embrace diverse perspectives and their histories with openness to enrich your understanding.</p>
+                        <div class="bg-white p-4 rounded-lg border">
+                            <p id="abcd-contextuality-question" class="text-lg italic text-gray-800">"Whose perspective can I explore today to broaden my own?"</p>
+                        </div>
+                         <button class="abcd-refresh-btn mt-3 bg-purple-500 text-white text-sm font-semibold py-1 px-3 rounded-md hover:bg-purple-600" data-type="contextuality">New Suggestion</button>
+                    </div>
+                    <div class="p-4 border-l-4 border-green-500 bg-green-50">
+                        <h3 class="text-2xl font-bold text-green-800">Dynamism</h3>
+                        <p class="mt-1 mb-4 text-gray-700">Life is in constant motion, and so are you. Welcome personal evolution as an opportunity for discovery and renewal.</p>
+                         <div class="bg-white p-4 rounded-lg border">
+                            <p id="abcd-dynamism-question" class="text-lg italic text-gray-800">"What change can I embrace today as a path to growth?"</p>
+                        </div>
+                         <button class="abcd-refresh-btn mt-3 bg-green-500 text-white text-sm font-semibold py-1 px-3 rounded-md hover:bg-green-600" data-type="dynamism">New Suggestion</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Identity Kernel View -->
+            <div id="identity-kernel-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-4">Identity Kernel Discovery</h2>
+                <p class="mb-6">Reflect on the following prompts. Your honest and detailed answers will help the AI synthesize a draft of your core ethical principles.</p>
+                <div class="space-y-6">
+                    <div>
+                        <label for="ik-prompt1" class="block text-lg font-semibold mb-2">A time you felt proud:</label>
+                        <textarea id="ik-prompt1" rows="4" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Describe a situation where you felt a deep sense of pride in your actions..."></textarea>
+                    </div>
+                    <div>
+                        <label for="ik-prompt2" class="block text-lg font-semibold mb-2">A time you faced a difficult choice:</label>
+                        <textarea id="ik-prompt2" rows="4" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Describe a time you had to make a hard decision with significant consequences..."></textarea>
+                    </div>
+                    <div>
+                        <label for="ik-prompt3" class="block text-lg font-semibold mb-2">A value you would never compromise:</label>
+                        <textarea id="ik-prompt3" rows="4" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Describe a principle so central to who you are that you would not violate it..."></textarea>
+                    </div>
+                </div>
+                <button id="ik-synthesize-btn" class="mt-6 bg-green-600 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-green-700 transition-colors">Synthesize My Kernel</button>
+                <div id="ik-result" class="mt-8"></div>
+            </div>
+
+            <!-- Ethical Lens Simulator View -->
+            <div id="lens-simulator-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-4">Ethical Lens Simulator</h2>
+                <p class="mb-6">Enter an ethical dilemma below, or generate a random one. The AI will analyze it through the lenses of Virtue, Deontology, Consequentialism, and Care Ethics.</p>
+                <textarea id="lens-dilemma" rows="5" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="e.g., A self-driving car must choose between hitting a pedestrian or swerving and harming its occupant..."></textarea>
+                <div class="flex space-x-4 mt-4">
+                    <button id="lens-analyze-btn" class="flex-1 bg-green-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 transition-colors">Analyze My Dilemma</button>
+                    <button id="lens-generate-btn" class="flex-1 bg-gray-500 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-gray-600 transition-colors">Generate a Random Dilemma</button>
+                </div>
+                <div id="lens-result" class="mt-8"></div>
+            </div>
+
+            <!-- SAGE Design Lab View -->
+            <div id="sage-lab-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                 <h2 class="text-3xl font-bold mb-4">SAGE Design Lab</h2>
+                <p class="mb-6">Follow the SAGE methodology to design a solution for a complex problem.</p>
+                <div class="space-y-8">
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-2 text-blue-600">S: See the System</h3>
+                        <p class="mb-3">Define the problem you want to address. What is the undesirable situation?</p>
+                        <textarea id="sage-see" rows="3" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="e.g., Students at my school are struggling with mental health due to academic pressure."></textarea>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-2 text-red-600">A: Analyze the Root Causes</h3>
+                        <p class="mb-3">Use the "Five Whys" technique. Ask "Why?" repeatedly to get to the core of the problem.</p>
+                        <textarea id="sage-analyze" rows="5" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="1. Why are they struggling? Because of immense pressure to get high grades.&#10;2. Why is there pressure? Because..."></textarea>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-2 text-green-600">G: Generate Ethical Attractors</h3>
+                        <p class="mb-3">Brainstorm potential solutions or "ethical attractors" that could create a better system. Click the button for AI-powered brainstorming help.</p>
+                        <textarea id="sage-generate" rows="5" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Ideas for solutions... e.g., a peer-to-peer counseling program, a pass/fail grading option for some courses..."></textarea>
+                        <button id="sage-brainstorm-btn" class="mt-3 bg-green-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-green-700 transition-colors">Help Me Brainstorm</button>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-semibold mb-2 text-purple-600">E: Experiment with a Pilot</h3>
+                        <p class="mb-3">Design a small, low-risk pilot project to test one of your ideas. How would you measure success?</p>
+                        <textarea id="sage-experiment" rows="4" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="Pilot idea: Launch the peer counseling program for one department.&#10;Success metric: Track student participation and conduct surveys on stress levels."></textarea>
+                    </div>
+                </div>
+                <div id="sage-result" class="mt-8"></div>
+            </div>
+
+            <!-- Applied Ethics Labs View -->
+            <div id="applied-labs-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-4">Applied Ethics Labs</h2>
+                <p class="mb-6">Select a domain to generate a complex case study. Then, use the toolkit's other modules to analyze it.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <button class="lab-btn bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-4 px-4 rounded-lg" data-lab="Healthcare & Bioethics">Healthcare & Bioethics</button>
+                    <button class="lab-btn bg-red-500 hover:bg-red-600 text-white font-bold py-4 px-4 rounded-lg" data-lab="Criminal Justice Ethics">Criminal Justice Ethics</button>
+                    <button class="lab-btn bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-4 rounded-lg" data-lab="Sexual & Reproductive Ethics">Sexual & Reproductive Ethics</button>
+                    <button class="lab-btn bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-4 rounded-lg" data-lab="Animal & Environmental Ethics">Animal & Environmental Ethics</button>
+                </div>
+                <div id="lab-result" class="mt-8"></div>
+            </div>
+
+            <!-- Project Portfolio View -->
+            <div id="portfolio-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-4">My Constructor Project Portfolio</h2>
+                <p class="mb-6">This is your personal workspace. Document your SAGE project here. Your work is saved automatically to this browser.</p>
+                <div class="space-y-6">
+                    <div>
+                        <label for="portfolio-title" class="block text-lg font-semibold mb-2">Project Title:</label>
+                        <input type="text" id="portfolio-title" class="portfolio-field w-full p-3 border border-gray-300 rounded-lg" placeholder="e.g., The Campus Wellness Initiative">
+                    </div>
+                    <div>
+                        <label for="portfolio-see" class="block text-lg font-semibold mb-2">Problem Definition (See):</label>
+                        <textarea id="portfolio-see" rows="4" class="portfolio-field w-full p-3 border border-gray-300 rounded-lg" placeholder="The problem I am trying to solve is..."></textarea>
+                    </div>
+                    <div>
+                        <label for="portfolio-analyze" class="block text-lg font-semibold mb-2">Root Cause Analysis (Analyze):</label>
+                        <textarea id="portfolio-analyze" rows="6" class="portfolio-field w-full p-3 border border-gray-300 rounded-lg" placeholder="The root causes appear to be..."></textarea>
+                    </div>
+                    <div>
+                        <label for="portfolio-generate" class="block text-lg font-semibold mb-2">Solution Brainstorm (Generate):</label>
+                        <textarea id="portfolio-generate" rows="6" class="portfolio-field w-full p-3 border border-gray-300 rounded-lg" placeholder="My potential solutions include..."></textarea>
+                    </div>
+                    <div>
+                        <label for="portfolio-experiment" class="block text-lg font-semibold mb-2">Pilot Design (Experiment):</label>
+                        <textarea id="portfolio-experiment" rows="5" class="portfolio-field w-full p-3 border border-gray-300 rounded-lg" placeholder="My pilot project will involve..."></textarea>
+                    </div>
+                </div>
+                <div class="mt-6 flex space-x-4">
+                     <button id="portfolio-coach-btn" class="flex-1 bg-purple-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-purple-700 transition-colors">Get AI Coach Feedback</button>
+                     <button id="portfolio-clear-btn" class="flex-1 bg-red-600 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-red-700 transition-colors">Clear Portfolio</button>
+                </div>
+                <div id="portfolio-result" class="mt-8"></div>
+            </div>
+
+            <!-- Argument Clinic View -->
+            <div id="argument-clinic-view" class="view bg-white p-8 rounded-lg shadow-lg">
+                <h2 class="text-3xl font-bold mb-4">Argument Clinic</h2>
+                <p class="mb-6">State an ethical position or argument below. The AI will act as a Socratic partner to help you test, refine, and strengthen your reasoning.</p>
+                <textarea id="argument-input" rows="6" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="e.g., 'All forms of animal testing are inherently wrong and should be banned immediately because...'"></textarea>
+                <button id="argument-strengthen-btn" class="mt-4 bg-yellow-500 text-white font-semibold py-3 px-8 rounded-lg shadow-md hover:bg-yellow-600 transition-colors">Strengthen My Argument</button>
+                <div id="argument-result" class="mt-8"></div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- App State & Elements ---
+            const views = document.querySelectorAll('.view');
+            const moduleCards = document.querySelectorAll('.module-card');
+            const homeBtn = document.getElementById('home-btn');
+            
+            // Modals
+            const dailyReminderModal = document.getElementById('daily-reminder-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const gotoAbcdBtn = document.getElementById('goto-abcd-btn');
+            const startHereModal = document.getElementById('start-here-modal');
+            const startHereBtn = document.getElementById('start-here-btn');
+            const closeStartHereBtn = document.getElementById('close-start-here-btn');
+
+            // --- Basic App Navigation ---
+            function showView(viewId) {
+                views.forEach(view => {
+                    view.classList.remove('active');
+                    if (view.id === viewId) {
+                        view.classList.add('active');
+                    }
+                });
+                if (viewId === 'abcd-view') {
+                    loadAbcdQuestions();
+                }
+            }
+
+            moduleCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const viewId = card.getAttribute('data-view');
+                    showView(viewId);
+                });
+            });
+
+            homeBtn.addEventListener('click', () => showView('home-view'));
+
+            // --- Gemini API Call Handler ---
+            const API_KEY = ""; // Handled securely in a real app
+            const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${API_KEY}`;
+
+            async function callGeminiAPI(prompt, resultElement) {
+                if(resultElement) {
+                    resultElement.innerHTML = '<div class="loader"></div>';
+                }
+                
+                const payload = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+                    const data = await response.json();
+                    
+                    if (data.candidates && data.candidates.length > 0 && data.candidates[0].content.parts[0].text) {
+                        const text = data.candidates[0].content.parts[0].text;
+                        if (resultElement) {
+                             const formattedText = text
+                                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-gray-900">$1</strong>')
+                                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                                .replace(/^### (.*$)/gim, '<h3 class="text-xl font-bold mt-4 mb-2">$1</h3>')
+                                .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-bold mt-6 mb-3">$1</h2>')
+                                .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-bold mt-8 mb-4">$1</h1>')
+                                .replace(/^- (.*$)/gim, '<li class="ml-6 list-disc">$1</li>');
+                            resultElement.innerHTML = `<div class="prose max-w-none p-4 bg-gray-50 rounded-lg border border-gray-200 generated-content">${formattedText}</div>`;
+                        }
+                        return text;
+                    } else {
+                        throw new Error("No content received from API.");
+                    }
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    if (resultElement) {
+                        resultElement.innerHTML = `<div class="text-red-600 font-semibold p-4 bg-red-100 rounded-lg">Error: Could not get a response from the AI.</div>`;
+                    }
+                    return null;
+                }
+            }
+
+            // --- Modal Logic ---
+            startHereBtn.addEventListener('click', () => startHereModal.classList.add('active'));
+            closeStartHereBtn.addEventListener('click', () => startHereModal.classList.remove('active'));
+
+            function checkDailyReminder() {
+                const today = new Date().toISOString().split('T')[0];
+                const lastShown = localStorage.getItem('abcdReminderLastShown');
+                if (lastShown !== today) {
+                    dailyReminderModal.classList.add('active');
+                }
+            }
+            closeModalBtn.addEventListener('click', () => {
+                dailyReminderModal.classList.remove('active');
+                localStorage.setItem('abcdReminderLastShown', new Date().toISOString().split('T')[0]);
+            });
+            gotoAbcdBtn.addEventListener('click', () => {
+                dailyReminderModal.classList.remove('active');
+                localStorage.setItem('abcdReminderLastShown', new Date().toISOString().split('T')[0]);
+                showView('abcd-view');
+            });
+
+            // --- ABCD Mindset Module ---
+            const ABCD_STORAGE_KEY = 'abcdMindsetDaily';
+            function getTodayDateString() { return new Date().toISOString().split('T')[0]; }
+
+            function displayAbcdQuestions(questions) {
+                document.getElementById('abcd-agency-question').textContent = `"${questions.agency}"`;
+                document.getElementById('abcd-beauty-question').textContent = `"${questions.beauty}"`;
+                document.getElementById('abcd-contextuality-question').textContent = `"${questions.contextuality}"`;
+                document.getElementById('abcd-dynamism-question').textContent = `"${questions.dynamism}"`;
+            }
+
+            async function fetchNewAbcdQuestions() {
+                const prompt = `Act as a wise and gentle coach. For each of the following four principles, generate one unique, concise, and inspiring reflective question for a student to ponder today.\n\n1.  **Agency:** Recognize your power to shape today.\n2.  **Beauty/Awe:** Find wonder in the ordinary and extraordinary.\n3.  **Contextuality:** Embrace diverse perspectives and their unique histories.\n4.  **Dynamism:** Welcome personal evolution as an opportunity for discovery.\n\nFormat the output exactly as follows, with no extra text:\nAGENCY: [Your question here]\nBEAUTY: [Your question here]\nCONTEXTUALITY: [Your question here]\nDYNAMISM: [Your question here]`;
+                const responseText = await callGeminiAPI(prompt, null);
+                if (responseText) {
+                    const questions = { agency: '', beauty: '', contextuality: '', dynamism: '' };
+                    responseText.split('\n').forEach(line => {
+                        if (line.startsWith('AGENCY:')) questions.agency = line.substring(8).trim();
+                        if (line.startsWith('BEAUTY:')) questions.beauty = line.substring(8).trim();
+                        if (line.startsWith('CONTEXTUALITY:')) questions.contextuality = line.substring(15).trim();
+                        if (line.startsWith('DYNAMISM:')) questions.dynamism = line.substring(10).trim();
+                    });
+                    localStorage.setItem(ABCD_STORAGE_KEY, JSON.stringify({ date: getTodayDateString(), questions: questions }));
+                    displayAbcdQuestions(questions);
+                }
+            }
+            
+            async function fetchSingleAbcdQuestion(type) {
+                 const prompt = `Act as a wise and gentle coach. Generate one unique, concise, and inspiring reflective question for a student to ponder today based on this principle:\n**${type.charAt(0).toUpperCase() + type.slice(1)}:** (Agency: Recognize your power. Beauty: Find wonder. Contextuality: Embrace diverse perspectives. Dynamism: Welcome personal evolution.)\nReturn only the question text, without quotation marks.`;
+                const questionElement = document.getElementById(`abcd-${type}-question`);
+                questionElement.innerHTML = '<div class="loader !w-6 !h-6 !border-2 !mx-0"></div>';
+                const responseText = await callGeminiAPI(prompt, null);
+                if(responseText) {
+                    const today = getTodayDateString();
+                    const storedData = JSON.parse(localStorage.getItem(ABCD_STORAGE_KEY) || '{}');
+                    let questions = storedData.date === today ? storedData.questions : { agency: '', beauty: '', contextuality: '', dynamism: '' };
+                    questions[type] = responseText.replace(/"/g, '');
+                    localStorage.setItem(ABCD_STORAGE_KEY, JSON.stringify({ date: today, questions: questions }));
+                    displayAbcdQuestions(questions);
+                }
+            }
+
+            function loadAbcdQuestions() {
+                const storedData = JSON.parse(localStorage.getItem(ABCD_STORAGE_KEY) || '{}');
+                if (storedData.date === getTodayDateString() && storedData.questions) {
+                    displayAbcdQuestions(storedData.questions);
+                } else {
+                    fetchNewAbcdQuestions();
+                }
+            }
+            
+            document.querySelectorAll('.abcd-refresh-btn').forEach(btn => {
+                btn.addEventListener('click', () => fetchSingleAbcdQuestion(btn.dataset.type));
+            });
+            
+            // --- Module 1: Identity Kernel ---
+            document.getElementById('ik-synthesize-btn').addEventListener('click', () => {
+                const prompt1 = document.getElementById('ik-prompt1').value;
+                const prompt2 = document.getElementById('ik-prompt2').value;
+                const prompt3 = document.getElementById('ik-prompt3').value;
+                if (!prompt1 || !prompt2 || !prompt3) { alert('Please fill out all three prompts.'); return; }
+                const fullPrompt = `Based on the following personal reflections, synthesize a "Draft Identity Kernel". This should be a short, insightful summary of the person's core values and ethical principles. Present it as a foundational statement.\n\nReflection 1 (A time I felt proud): "${prompt1}"\nReflection 2 (A difficult choice): "${prompt2}"\nReflection 3 (A value I wouldn't compromise): "${prompt3}"\n\nSynthesize these into a coherent "Identity Kernel" that highlights 3-5 core principles.`;
+                callGeminiAPI(fullPrompt, document.getElementById('ik-result'));
+            });
+
+            // --- Module 2: Ethical Lens Simulator ---
+            document.getElementById('lens-analyze-btn').addEventListener('click', () => {
+                const dilemma = document.getElementById('lens-dilemma').value;
+                if (!dilemma) { alert('Please enter a dilemma to analyze.'); return; }
+                const prompt = `Analyze the following ethical dilemma through four distinct ethical lenses. For each lens, provide a brief explanation of its core principle and then apply it to the dilemma.\n\nDilemma: "${dilemma}"\n\nLenses to use:\n1. **Virtue Ethics:** What would a virtuous person do? What character traits are relevant?\n2. **Deontology:** What is my duty? Are there universal rules or principles that apply here?\n3. **Consequentialism (Utilitarianism):** What action will produce the greatest good for the greatest number?\n4. **Care Ethics:** What does my relationship to others require of me? How can I minimize harm?`;
+                callGeminiAPI(prompt, document.getElementById('lens-result'));
+            });
+            
+            document.getElementById('lens-generate-btn').addEventListener('click', async () => {
+                const prompt = "Generate a single, interesting, and concise ethical dilemma. It should be a short paragraph.";
+                document.getElementById('lens-dilemma').placeholder = "Generating...";
+                const text = await callGeminiAPI(prompt, null);
+                if (text) {
+                    document.getElementById('lens-dilemma').value = text;
+                } else {
+                    document.getElementById('lens-dilemma').placeholder = "Could not generate dilemma.";
+                }
+            });
+
+            // --- Module 3: SAGE Design Lab ---
+            document.getElementById('sage-brainstorm-btn').addEventListener('click', () => {
+                const problem = document.getElementById('sage-see').value;
+                const analysis = document.getElementById('sage-analyze').value;
+                if (!problem || !analysis) { alert('Please define the problem (See) and analyze the root causes (Analyze) first.'); return; }
+                const prompt = `I am using the SAGE design method. I have defined a problem and analyzed its root causes. Help me with the "Generate" step.\n\nProblem (See): "${problem}"\nRoot Cause Analysis (Analyze): "${analysis}"\n\nBased on this, brainstorm a diverse list of 5-7 creative "Ethical Attractors" or potential solutions.`;
+                callGeminiAPI(prompt, document.getElementById('sage-result'));
+            });
+
+            // --- Module 4: Applied Ethics Labs ---
+            document.querySelectorAll('.lab-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    const labTopic = button.getAttribute('data-lab');
+                    const prompt = `Generate a complex and detailed case study for a college-level Applied Ethics course. The case should be specific to the field of **${labTopic}**.\n\nThe case study should:\n1. Be about 3-4 paragraphs long.\n2. Present a difficult ethical dilemma with no easy answer.\n3. Involve multiple stakeholders with conflicting interests.\n4. Conclude with a central ethical question for the student to answer.`;
+                    callGeminiAPI(prompt, document.getElementById('lab-result'));
+                });
+            });
+
+            // --- Module 5: Project Portfolio ---
+            const portfolioFields = document.querySelectorAll('.portfolio-field');
+            const PORTFOLIO_KEY = 'ethicsAppPortfolio';
+            function loadPortfolio() {
+                const savedData = localStorage.getItem(PORTFOLIO_KEY);
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    Object.keys(data).forEach(key => {
+                        const element = document.getElementById(`portfolio-${key}`);
+                        if(element) element.value = data[key] || '';
+                    });
+                }
+            }
+            function savePortfolio() {
+                const data = {
+                    title: document.getElementById('portfolio-title').value,
+                    see: document.getElementById('portfolio-see').value,
+                    analyze: document.getElementById('portfolio-analyze').value,
+                    generate: document.getElementById('portfolio-generate').value,
+                    experiment: document.getElementById('portfolio-experiment').value
+                };
+                localStorage.setItem(PORTFOLIO_KEY, JSON.stringify(data));
+            }
+            portfolioFields.forEach(field => field.addEventListener('input', savePortfolio));
+            document.getElementById('portfolio-coach-btn').addEventListener('click', () => {
+                const projectData = localStorage.getItem(PORTFOLIO_KEY);
+                if (!projectData || Object.values(JSON.parse(projectData)).every(x => x === '')) { alert('Please fill out your portfolio before asking for coaching.'); return; }
+                const prompt = `Act as an "AI Coach" for a student working on a constructor ethics project. The student's project is documented below. Your task is to provide constructive, Socratic feedback. Ask insightful questions that challenge their assumptions and encourage deeper thinking.\n\nStudent's Project:\n${projectData}\n\nProvide 3-4 probing questions based on their work. Frame it as a helpful coach.`;
+                callGeminiAPI(prompt, document.getElementById('portfolio-result'));
+            });
+            document.getElementById('portfolio-clear-btn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear your entire portfolio? This cannot be undone.')) {
+                    localStorage.removeItem(PORTFOLIO_KEY);
+                    portfolioFields.forEach(field => field.value = '');
+                    document.getElementById('portfolio-result').innerHTML = '';
+                }
+            });
+
+            // --- Module 6: Argument Clinic ---
+            document.getElementById('argument-strengthen-btn').addEventListener('click', () => {
+                const argument = document.getElementById('argument-input').value;
+                if (!argument) { alert('Please enter an argument to strengthen.'); return; }
+                const prompt = `Act as a Socratic partner in an "Argument Clinic". A student has provided an ethical argument below. Your goal is to help them strengthen it by gently challenging it. Ask probing questions that test their premises, ask for clarification, or present a hypothetical counter-example.\n\nStudent's Argument: "${argument}"\n\nYour response should be a series of 2-3 thoughtful questions to prompt deeper reflection.`;
+                callGeminiAPI(prompt, document.getElementById('argument-result'));
+            });
+            
+            // --- Initial App Load ---
+            loadPortfolio();
+            checkDailyReminder();
+        });
+    </script>
+</body>
+</html>
